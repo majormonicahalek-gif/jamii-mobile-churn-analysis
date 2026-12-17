@@ -22,3 +22,76 @@ An end-to-end Python analysis of customer churn for **Jamii Mobile**, a fictiona
 | Support | Average tickets per customer: 2.03 for churned vs 1.84 for retained |
 
 Eldoret's overall churn (19.1%)
+## Implications and recommended actions
+
+These follow directly from the findings above.
+
+- **Prepaid plans:** prioritise retention efforts on prepaid customers, starting with Prepaid Basic.
+- **Turkana, Garissa and Nyeri:** investigate what drives churn there. This analysis does not yet explain why.
+- **Payment and support signals:** monitor late or unpaid bills as an early-warning signal and track tickets as a secondary one (the ticket gap is smaller).
+- **Eldoret:** review the July to August incident and keep monitoring regional network KPIs.
+
+## Data
+
+Five raw CSV files are used (row counts before and after cleaning):
+
+| Table | Description | Raw rows | Clean rows |
+|---|---|---|---|
+| `customers` | Region, plan, age group, signup and churn dates, churn flag | 5,060 | 5,000 |
+| `billing` | Monthly charges, discounts, payment status, days late | 53,319 | 52,790 |
+| `usage` | Monthly data (GB), call minutes, SMS count | 53,160 | 52,878 |
+| `network_quality` | Monthly dropped-call rate, data speed and outage hours by region | 96 | 96 |
+| `support_tickets` | Category, status, resolution hours, satisfaction score | 9,395 | 9,395 |
+
+Tables join on `customer_id` (customers, billing, usage, tickets) and on `region` plus month (network quality).
+
+## Workflow
+
+| Notebook | Purpose |
+|---|---|
+| `01_Data_Inspection_&_Understanding.ipynb` | Load the raw files; check shape, data types, missing values, duplicates, numeric ranges and messy text labels |
+| `02_Data_Cleaning_&_Preparation.ipynb` | Fix the issues found and save cleaned files to `data/processed/` |
+| `03_Exploratory_Analysis_&_Insights.ipynb` | Calculate churn rate and compare churn by plan, region, network quality, billing and support tickets |
+
+### Data issues found and how they were handled
+
+- **Duplicates:** exact duplicate rows were dropped in the customers, billing, usage and tickets tables.
+- **Inconsistent text:** whitespace and casing were standardised (for example region, plan, churn status, payment status and ticket category).
+- **Missing values:** missing `age_group` set to "Unknown", missing `discount_kes` set to 0, and missing `call_minutes` filled with the median.
+- **Mixed date formats:** `signup_date` was parsed into a single date type; other date columns were converted to dates.
+- **Impossible or extreme values:** negative monthly charges were removed, `data_used_gb` above 500 GB was removed, data speeds above 200 Mbps were treated as missing and interpolated within each region, and negative resolution times were set to missing.
+- **New field:** `churned_flag` (1 = churned, 0 = retained).
+
+## Project structure
+
+```
+.
+├── data/
+│   ├── raw/          # customers, billing, usage, network_quality, support_tickets
+│   └── processed/    # clean_*.csv files written by Notebook 2
+├── notebooks/
+│   ├── 01_Data_Inspection_&_Understanding.ipynb
+│   ├── 02_Data_Cleaning_&_Preparation.ipynb
+│   └── 03_Exploratory_Analysis_&_Insights.ipynb
+├── report/           # executive PowerPoint deck
+└── README.md
+```
+
+The notebooks read data with relative paths (`../data/raw/` and `../data/processed/`), so run them from inside the `notebooks/` folder.
+
+## How to run
+
+1. Install Python 3 and the dependencies: `pip install pandas matplotlib jupyter`
+2. Place the five raw CSV files in `data/raw/`.
+3. Run the notebooks in order: 01, then 02 (which writes the cleaned files), then 03.
+
+## Tools
+
+Python, pandas, matplotlib, Jupyter Notebook.
+
+## Executive deck
+
+A 7-slide executive presentation in the `report/` folder (objective and KPIs, churn by plan, churn by region, Eldoret network trend, billing and support signals, and recommendations) is available in black and gold and in navy blue and teal.
+
+
+
